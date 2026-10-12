@@ -4,7 +4,34 @@
 
 This project focuses on the implementation and evaluation of advanced control strategies for a vehicular environment, specifically targeting Internal Combustion Engine (ICE) and Hybrid Powertrain (PG) systems. The internal models for ICE and PG utilise LSTMs (Long Short-Term Memory) neural networks. The objective is speed control and emission reduction using various control methodologies, including Predictive Control, Gradient-Based Models, and Reinforcement Learning.
 
+> **Everything relevant for the final project is in [`02_rl_control`](./02_rl_control).** All other folders are earlier iterations or supporting material and are not needed to reproduce the final results.
+
 ## Repository Structure
+
+### 📂 [02_rl_control](./02_rl_control)
+
+**Status:** Final Project
+
+Contains the complete final project: the simulation environment, the RL agents, the hyperparameter search, the results and the thesis itself.
+
+| Path                                           | Content                                                                            |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `env.py`                                       | Gymnasium environment built on the LSTM plant models                               |
+| `models/`                                      | Training and evaluation scripts, agent configs (PPO, SAC, TD3) and reward config   |
+| `hyperparameter_search/`                       | Hyperparameter optimisation, seed runs and result collection (phase 1 and phase 2) |
+| `plant_lstms/`                                 | LSTM plant models (TensorFlow and ONNX)                                            |
+| `data_train/`                                  | Driving cycles used for training and evaluation (incl. WLTC)                       |
+| `engine_map/`                                  | Engine map data and BSFC map generation                                            |
+| `rule_based_results/`                          | Results of the rule-based baseline controller on WLTC                              |
+| `plotting.py`, `plotting_modules/`, `plots/`   | Plotting code and generated figures                                                |
+| `bash_scripts/`                                | Scripts for submitting cluster jobs and syncing files/logs                         |
+| `logs_cluster_phase1/`, `logs_cluster_phase2/` | Training logs from the cluster                                                     |
+| `utils/`, `misc/`                              | Helper modules, data preprocessing and miscellaneous scripts                       |
+| `TFM/`                                         | Master's thesis (LaTeX source) and defence slides                                  |
+
+---
+
+The folders below are kept for reference only.
 
 ### 📂 [controller_for_ICE_PG](./controller_for_ICE_PG)
 
