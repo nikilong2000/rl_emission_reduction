@@ -2,7 +2,7 @@
 env_thermal.py — EmissionControlEnv extended with 3 thermal observation variables.
 
 Thermal variable selection is based on PCA of aftertreatment temperatures
-(see internal_lstm_models/thermal_analysis_results/summary.txt):
+(see archive/internal_lstm_models/thermal_analysis_results/summary.txt):
 
   PC1 (85.9% variance): general thermal level — represented by T_gas_eo_K
   PC2 ( 9.0% variance): DPF substrate dynamics — represented by T_Sub_DPF_K

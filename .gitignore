@@ -236,3 +236,19 @@ ENV/
 
 /*/Data_Drivetrain
 /*/Data_ICE
+/archive/*/Data_Drivetrain
+/archive/*/Data_ICE
+
+# Personal tooling (kept locally only)
+.agents/
+.claude/
+skills-lock.json
+
+# Thesis working notes and third-party papers (kept locally only)
+02_rl_control/TFM/paper-reviews/
+02_rl_control/TFM/prism-uploads/*
+!02_rl_control/TFM/prism-uploads/portada.pdf
+
+# Local training and evaluation output
+/results/
+/02_rl_control/logs/

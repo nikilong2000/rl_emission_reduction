@@ -361,6 +361,12 @@ if __name__ == "__main__":
         choices=["wltc", "wltc_high"],
         help="Drive cycle to use for evaluation (default: wltc).",
     )
+    parser.add_argument(
+        "--output_dir",
+        type=str,
+        default=None,
+        help="Directory for metrics, data and plots (default: the model's directory).",
+    )
     args = parser.parse_args()
 
     model_dir = os.path.dirname(os.path.abspath(args.model_path))
@@ -394,9 +400,12 @@ if __name__ == "__main__":
         train_config is not None and train_config.get("random_target", False)
     )
 
+    eval_log_dir = args.output_dir or model_dir
+    os.makedirs(eval_log_dir, exist_ok=True)
+
     evaluate_model(
         args.model_path,
-        eval_log_dir=model_dir,
+        eval_log_dir=eval_log_dir,
         train_config=train_config,
         algorithm=algorithm,
         use_thermal=use_thermal,

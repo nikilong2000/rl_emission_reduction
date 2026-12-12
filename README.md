@@ -1,74 +1,144 @@
-# RL Emission Reduction
+# Reinforcement Learning for NOx Reduction in Hybrid Electric Vehicles
 
-## Project Overview
+**A Soft Actor-Critic (SAC) agent drives a simulated diesel hybrid with 45% less tailpipe NOx than a rule-based controller, on a driving cycle it never saw in training.**
 
-This project focuses on the implementation and evaluation of advanced control strategies for a vehicular environment, specifically targeting Internal Combustion Engine (ICE) and Hybrid Powertrain (PG) systems. The internal models for ICE and PG utilise LSTMs (Long Short-Term Memory) neural networks. The objective is speed control and emission reduction using various control methodologies, including Predictive Control, Gradient-Based Models, and Reinforcement Learning.
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Stable-Baselines3](https://img.shields.io/badge/Stable--Baselines3-PPO%20%7C%20SAC%20%7C%20TD3-008a17)
+![Gymnasium](https://img.shields.io/badge/Gymnasium-custom%20environment-0b7285)
+![LSTM surrogate](https://img.shields.io/badge/LSTM%20surrogate-ONNX%20%7C%20TensorFlow-ff6f00?logo=tensorflow&logoColor=white)
+![Optuna](https://img.shields.io/badge/Optuna-hyperparameter%20search-4b5bd6)
 
-> **Everything relevant for the final project is in [`02_rl_control`](./02_rl_control).** All other folders are earlier iterations or supporting material and are not needed to reproduce the final results.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/figures/rl-hybrid-vehicle-nox-reduction-wltc-dark.png">
+  <img alt="Cumulative tailpipe NOx and speed tracking on the WLTC: the SAC reinforcement learning agent emits 80 mg/km, the rule-based hybrid vehicle controller 147 mg/km" src="docs/figures/rl-hybrid-vehicle-nox-reduction-wltc-light.png">
+</picture>
 
-## Repository Structure
+## Key results
 
-### 📂 [02_rl_control](./02_rl_control)
+| WLTC driving cycle | SAC agent | Rule-based controller | Difference |
+|---|---:|---:|---:|
+| **Tailpipe NOx** | **80 mg/km** | 147 mg/km | **−45%** |
+| **Speed error (RMSE)** | **1.76 km/h** | 2.29 km/h | **−23%** |
+| Battery charge, end vs. start | +1.0 pp | +0.3 pp | both sustain charge |
+| Fuel burned | 1,730 g | 1,376 g | +26% |
 
-**Status:** Final Project
+- **At the Euro 6 limit.** 80 mg/km is the Euro 6 NOx limit for diesel cars.
+- **About 90% less NOx through staged training.** Compared with agents trained only to follow the speed, adding NOx and battery terms to the reward cut mean NOx by 93% for SAC and 90% for PPO, with no loss in speed tracking (10 seeds each).
+- **22x faster simulation.** A full WLTC rollout dropped from 104.5 s to 4.8 s, which made large-scale training practical.
+- **Reproducible in one command.** The trained policy is included: [run it yourself](#quick-start).
 
-Contains the complete final project: the simulation environment, the RL agents, the hyperparameter search, the results and the thesis itself.
+> **Scope:** these are simulation results for the best of 10 SAC seeds. That seed also ranked first on the separate tuning cycle, so it can be selected without looking at the WLTC. The 10-seed SAC average is 173 ± 41 mg/km, which does not beat the rule-based controller. Fuel use was not part of the reward.
 
-| Path                                           | Content                                                                            |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `env.py`                                       | Gymnasium environment built on the LSTM plant models                               |
-| `models/`                                      | Training and evaluation scripts, agent configs (PPO, SAC, TD3) and reward config   |
-| `hyperparameter_search/`                       | Hyperparameter optimisation, seed runs and result collection (phase 1 and phase 2) |
-| `plant_lstms/`                                 | LSTM plant models (TensorFlow and ONNX)                                            |
-| `data_train/`                                  | Driving cycles used for training and evaluation (incl. WLTC)                       |
-| `engine_map/`                                  | Engine map data and BSFC map generation                                            |
-| `rule_based_results/`                          | Results of the rule-based baseline controller on WLTC                              |
-| `plotting.py`, `plotting_modules/`, `plots/`   | Plotting code and generated figures                                                |
-| `bash_scripts/`                                | Scripts for submitting cluster jobs and syncing files/logs                         |
-| `logs_cluster_phase1/`, `logs_cluster_phase2/` | Training logs from the cluster                                                     |
-| `utils/`, `misc/`                              | Helper modules, data preprocessing and miscellaneous scripts                       |
-| `TFM/`                                         | Master's thesis (LaTeX source) and defence slides                                  |
+## How it works
 
----
+The agent replaces the energy management system (EMS) of a power-split hybrid. Every 0.5 s it decides how to split the work between combustion engine, electric motor and brake. Two LSTM neural networks stand in for the real vehicle.
 
-The folders below are kept for reference only.
+![Control loop: a reinforcement learning agent sends engine speed, electric motor torque, fuel and brake commands to LSTM surrogate models of the combustion engine and hybrid drivetrain](docs/figures/rl-agent-lstm-surrogate-hev-control-loop.png)
 
-### 📂 [controller_for_ICE_PG](./controller_for_ICE_PG)
+The core loop, simplified from [`env.py`](02_rl_control/env.py):
 
-**Status:** Research & Development
+```python
+# One control step (0.5 s)
+engine_rpm, motor_torque, fuel, brake = agent(observation)               # PPO, SAC or TD3
 
-Contains the implementation and evaluation of advanced control strategies to control speed in a vehicular simulation environment. Includes gradient-based models and initial reinforcement learning experiments. This codebase has been developed by Artur Aubach Altes and has been cleaned and translated (spanish &rarr; english) by Niklas Long Schiefelbein.
+engine_torque, nox = lstm_engine(engine_rpm, fuel, t_ambient, p_ambient)  # engine + exhaust aftertreatment
+speed, soc = lstm_drivetrain(engine_rpm, engine_torque, motor_torque, brake)
 
-**[See Documentation](./controller_for_ICE_PG/README.md)**
+reward = (
+    w_speed * exp(-0.5 * ((target_speed - speed) / 10) ** 2)              # follow the target speed
+    - w_nox * min(nox / 0.4, 1)                                           # emit less NOx
+    - w_soc * (soc - soc_start) ** 2                                      # keep the battery charged
+    - brake_penalty - engine_restart_penalty                              # protect the hardware
+)
+```
 
-### 📂 [v2_rebuild](./v2_rebuild)
+Learning everything at once is hard, so training follows a two-phase curriculum:
 
-**Status:** Clean Implementation (PyTorch)
+```mermaid
+flowchart LR
+    A["<b>Phase 1</b><br/>Learn speed tracking<br/>PPO, SAC, TD3"] --> B["Optuna search<br/>10 seeds each"]
+    B -- "best policy" --> C["<b>Phase 2</b><br/>Add NOx and<br/>battery rewards"]
+    C --> D["Optuna search<br/>10 seeds each"]
+    D -- "PPO, SAC" --> E["<b>Zero-shot test</b><br/>WLTC vs.<br/>rule-based controller"]
+```
 
-A clean, modular implementation of the TD3 reinforcement learning controller for hybrid vehicle control. Focuses on single-threaded debugging and clear observation spaces.
+## Analysis
 
-**[See Documentation](./v2_rebuild/README.md)**
+### Staged training cuts NOx by an order of magnitude
 
-### 📂 [v2_rebuild_onnx](./v2_rebuild_onnx) (not working yet)
+Each dot is one training run and the lines connect the mean of each stage. SAC ends lowest, PPO is the most consistent across seeds, and TD3 becomes unstable in phase 2.
 
-**Status:** Clean Implementation (ONNX)
+![NOx emissions of PPO, SAC and TD3 across the reinforcement learning training pipeline, falling from 48-95 g to 4.5-10 g per cycle](02_rl_control/plots/phase2/analysis_plots/nox_pipeline_swarm_traj.png)
 
-Similar to `v2_rebuild`, but utilises ONNX models for the improved inference performance of the LSTM simulation environment.
+### The agents learn to avoid the engine's high-NOx region
 
-**[See Documentation](./v2_rebuild_onnx/README.md)**
+The agents never see the engine map, only the NOx penalty. After phase 2 (coloured crosses) all three run the engine at lower torque than before (white crosses), further from the bright high-NOx area.
 
-### 📂 [internal_lstm_models](./internal_lstm_models)
+![Engine operating points of PPO, TD3 and SAC agents before and after multi-objective training on the measured NOx map of a diesel engine](02_rl_control/plots/phase2/analysis_plots/engine_map_nox_overlay.png)
 
-**Status:** Model Weights & Assets
+### Results vary between seeds
 
-Contains the latest version of the pre-trained neural network models (LSTM) used for the ICE and PG simulations (as of 03.02.2026).
+All PPO seeds and most SAC seeds track the WLTC more accurately than the rule-based controller. Only two SAC seeds also emit less NOx, and one of them reaches the Euro 6 limit. This is why policy selection matters.
 
-**[See Documentation (PDF)](./internal_lstm_models/LDCI2027_Model_Final_ReadMe.pdf)**
+![Pareto front of speed tracking error versus NOx emissions on the WLTC for all PPO and SAC seeds compared with the rule-based controller](02_rl_control/plots/wltc_comparison/pareto_wltc.png)
 
-### 📂 [pdfs](./pdfs)
+## Quick start
 
-**Status:** Documentation
+Reproduce the headline result with the trained SAC agent. You need Python 3.12 and Git. The full repository is several GB, so this fetches only the 175 MB you need:
 
-Contains PDF documentation and reference materials for the project.
+```bash
+git clone --depth 1 --filter=blob:none --no-checkout https://github.com/nikilong2000/rl_emission_reduction.git
+cd rl_emission_reduction
+git sparse-checkout set --no-cone '/*' '!/archive/' '!/reports/' '!/02_rl_control/TFM/' \
+  '!/02_rl_control/data_train/drivetrain_*' '!/02_rl_control/data_train/ice_*' \
+  '!/02_rl_control/logs_cluster_phase*/' '/02_rl_control/logs_cluster_phase2/logs/sac/phase2_seeds/seed_7_wltc/'
+git checkout
 
----
+python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python 02_rl_control/models/eval.py \
+  02_rl_control/logs_cluster_phase2/logs/sac/phase2_seeds/seed_7_wltc/sac_phase2_seed_7_final.zip \
+  --cycle wltc --output_dir results/sac_wltc
+```
+
+Metrics and plots are written to `results/sac_wltc/`. Expect `nox_g_per_km` ≈ 0.080 and `rmse_speed_kmph` ≈ 1.76.
+
+To train your own agent, fetch the full training data first:
+
+```bash
+git sparse-checkout disable
+python 02_rl_control/models/train.py --algorithm sac   # or ppo, td3
+```
+
+The full two-phase pipeline is described in [`02_rl_control`](02_rl_control/README.md).
+
+## Repository structure
+
+| Path | Content |
+|---|---|
+| [`02_rl_control/`](02_rl_control) | **The project:** environment, agents, hyperparameter search, trained policies, results |
+| [`reports/`](reports) | **Master's thesis** (PDF, 120 pages) |
+| [`docs/figures/`](docs/figures) | Figures used in this README |
+| [`archive/`](archive) | Earlier iterations and supporting material, not needed to reproduce the results |
+
+## Thesis and citation
+
+This repository accompanies the master's thesis **[Reinforcement Learning Strategies for Minimising HEV Emissions](reports/master_thesis_reinforcement_learning_hev_emissions.pdf)** (Master's Degree in Artificial Intelligence, UPC, UB and URV, Barcelona, 2026).
+
+```bibtex
+@mastersthesis{longschiefelbein2026hev,
+  author = {Long Schiefelbein, Niklas},
+  title  = {Reinforcement Learning Strategies for Minimising {HEV} Emissions},
+  school = {Universitat Polit{\`e}cnica de Catalunya (UPC)},
+  year   = {2026},
+  url    = {https://github.com/nikilong2000/rl_emission_reduction}
+}
+```
+
+## Acknowledgements
+
+- **Cecilio Angulo Bahón** (UPC) supervised the thesis, which was supported by the INIREC grant.
+- **Markus Frey** and colleagues (IFS, University of Stuttgart, and FKFS) developed the LSTM vehicle models and the rule-based benchmark: [Data-Based Modeling of Power-Split Hybrids Using Cascaded Neural Networks](https://doi.org/10.4271/2025-01-0522), SAE 2025-01-0522.
+- **Marcial Francisco Mosqueda Otero** (CTTC-UPC) built the ONNX models and inference library.
+- **Artur Aubach Altes** wrote the earlier gradient-based controller in [`archive/controller_for_ICE_PG`](archive/controller_for_ICE_PG).

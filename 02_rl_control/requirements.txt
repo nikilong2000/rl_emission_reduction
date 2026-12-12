@@ -1,6 +1,6 @@
 absl-py==2.4.0
 alembic==1.18.4
-appnope==0.1.4
+appnope==0.1.4 ; sys_platform == "darwin"
 asttokens==3.0.1
 astunparse==1.6.3
 certifi==2026.1.4
@@ -50,6 +50,8 @@ narwhals==2.16.0
 nest-asyncio==1.6.0
 networkx==3.6.1
 numpy==2.0.2
+onnxruntime==1.25.1
+openpyxl==3.1.5
 opt_einsum==3.4.0
 optree==0.18.0
 optuna==4.8.0
@@ -82,7 +84,7 @@ stack-data==0.6.3
 sympy==1.14.0
 tensorboard==2.18.0
 tensorboard-data-server==0.7.2
-tensorflow @ file:///Users/niklaslongschiefelbein/local_documents/THESIS/code/rl_emission_reduction/02_rl_control/tensorflow-2.18.0-cp312-cp312-macosx_12_0_arm64.whl#sha256=ec4133a215c59314e929e7cbe914579d3afbc7874d9fa924873ee633fe4f71d0
+tensorflow==2.18.0
 termcolor==3.3.0
 threadpoolctl==3.6.0
 torch==2.11.0

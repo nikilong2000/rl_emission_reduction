@@ -1,11 +1,5 @@
-# ./SHARE/onnx_predict-0.1.1-py3-none-any.whl
-joblib
-keras
-matplotlib
-numpy
-pandas
-plotly
-ray
-scikit-learn
-tensorflow
-torch
+# Install from the repository root with Python 3.12:  pip install -r requirements.txt
+-r 02_rl_control/requirements.txt
+
+# ONNX Runtime wrapper for the LSTM plant models (CTTC-UPC, MIT license)
+./02_rl_control/vendor/onnx_predict-0.2.1-py3-none-any.whl

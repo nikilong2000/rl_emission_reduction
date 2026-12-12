@@ -1,0 +1,10 @@
+# Keep GitHub's language statistics and search focused on the actual source code
+archive/**                          linguist-vendored
+*.html                              linguist-detectable=false
+*.ipynb                             linguist-detectable=false
+*.tex                               linguist-detectable=false
+*.pb                                linguist-detectable=false
+
+# Collapse generated training logs in diffs
+02_rl_control/logs_cluster_phase1/** linguist-generated
+02_rl_control/logs_cluster_phase2/** linguist-generated

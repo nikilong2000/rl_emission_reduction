@@ -1,0 +1,34 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the master's thesis below."
+type: software
+title: "Reinforcement Learning for NOx Emission Reduction in Hybrid Electric Vehicles"
+abstract: >-
+  Deep reinforcement learning (PPO, SAC, TD3) for hybrid electric vehicle energy
+  management. Agents are trained on LSTM surrogate models of a diesel hybrid to
+  track speed, reduce tailpipe NOx and sustain battery charge, and are tested
+  zero-shot on the WLTC driving cycle.
+authors:
+  - family-names: "Long Schiefelbein"
+    given-names: "Niklas"
+repository-code: "https://github.com/nikilong2000/rl_emission_reduction"
+keywords:
+  - reinforcement learning
+  - hybrid electric vehicle
+  - energy management system
+  - NOx emission reduction
+  - soft actor-critic
+  - proximal policy optimization
+  - surrogate model
+  - LSTM
+  - WLTC
+preferred-citation:
+  type: thesis
+  thesis-type: "Master's thesis"
+  title: "Reinforcement Learning Strategies for Minimising HEV Emissions"
+  authors:
+    - family-names: "Long Schiefelbein"
+      given-names: "Niklas"
+  year: 2026
+  institution:
+    name: "Universitat Politècnica de Catalunya (UPC) - BarcelonaTech"
+  url: "https://github.com/nikilong2000/rl_emission_reduction"

@@ -5,7 +5,7 @@ Each trial:
   1. Samples (w_emission, w_soc_squared) via TPE.
   2. Loads phase-1 best-seed checkpoint + its VecNormalize stats.
   3. Fine-tunes for --trial_timesteps with the sampled reward weights.
-  4. Runs full deterministic WLTC evaluation.
+  4. Runs full deterministic evaluation on the staircase cycle (not the WLTC).
   5. Returns composite scalar:
        score = total_nox_g
              + lambda_rmse * max(0, rmse_speed - 5)^2
@@ -260,7 +260,7 @@ def objective(
     env.close()
     eval_env.close()
 
-    # Full deterministic WLTC eval
+    # Full deterministic eval on the staircase cycle (not the WLTC)
     print(f"Trial {trial.number}: running full evaluation")
     evaluate_model(
         model_path,

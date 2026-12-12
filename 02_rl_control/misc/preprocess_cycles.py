@@ -6,10 +6,10 @@ import json
 # Paths
 CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, "../.."))
-WLTC_DIR = os.path.join(PROJECT_ROOT, "internal_lstm_models/NN_Application/Input_data")
-ICE_DIR = os.path.join(PROJECT_ROOT, "internal_lstm_models/data_ice_processed")
+WLTC_DIR = os.path.join(PROJECT_ROOT, "archive/internal_lstm_models/NN_Application/Input_data")
+ICE_DIR = os.path.join(PROJECT_ROOT, "archive/internal_lstm_models/data_ice_processed")
 DRIVETRAIN_DIR = os.path.join(
-    PROJECT_ROOT, "internal_lstm_models/data_drivetrain_processed"
+    PROJECT_ROOT, "archive/internal_lstm_models/data_drivetrain_processed"
 )
 OUTPUT_DIR = os.path.join(CURRENT_DIR, "../data_train")
 
