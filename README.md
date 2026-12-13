@@ -15,12 +15,12 @@
 
 ## Key results
 
-| WLTC driving cycle | SAC agent | Rule-based controller | Difference |
-|---|---:|---:|---:|
-| **Tailpipe NOx** | **80 mg/km** | 147 mg/km | **−45%** |
-| **Speed error (RMSE)** | **1.76 km/h** | 2.29 km/h | **−23%** |
-| Battery charge, end vs. start | +1.0 pp | +0.3 pp | both sustain charge |
-| Fuel burned | 1,730 g | 1,376 g | +26% |
+| WLTC driving cycle            |     SAC agent | Rule-based controller |          Difference |
+| ----------------------------- | ------------: | --------------------: | ------------------: |
+| **Tailpipe NOx**              |  **80 mg/km** |             147 mg/km |            **−45%** |
+| **Speed error (RMSE)**        | **1.76 km/h** |             2.29 km/h |            **−23%** |
+| Battery charge, end vs. start |       +1.0 pp |               +0.3 pp | both sustain charge |
+| Fuel burned                   |       1,730 g |               1,376 g |                +26% |
 
 - **At the Euro 6 limit.** 80 mg/km is the Euro 6 NOx limit for diesel cars.
 - **About 90% less NOx through staged training.** Compared with agents trained only to follow the speed, adding NOx and battery terms to the reward cut mean NOx by 93% for SAC and 90% for PPO, with no loss in speed tracking (10 seeds each).
@@ -115,12 +115,12 @@ The full two-phase pipeline is described in [`02_rl_control`](02_rl_control/READ
 
 ## Repository structure
 
-| Path | Content |
-|---|---|
+| Path                              | Content                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
 | [`02_rl_control/`](02_rl_control) | **The project:** environment, agents, hyperparameter search, trained policies, results |
-| [`reports/`](reports) | **Master's thesis** (PDF, 120 pages) |
-| [`docs/figures/`](docs/figures) | Figures used in this README |
-| [`archive/`](archive) | Earlier iterations and supporting material, not needed to reproduce the results |
+| [`reports/`](reports)             | **Master's thesis** (PDF, 120 pages)                                                   |
+| [`docs/figures/`](docs/figures)   | Figures used in this README                                                            |
+| [`archive/`](archive)             | Earlier iterations and supporting material, not needed to reproduce the results        |
 
 ## Thesis and citation
 
@@ -128,7 +128,7 @@ This repository accompanies the master's thesis **[Reinforcement Learning Strate
 
 ```bibtex
 @mastersthesis{longschiefelbein2026hev,
-  author = {Long Schiefelbein, Niklas},
+  author = {Schiefelbein, Niklas Long},
   title  = {Reinforcement Learning Strategies for Minimising {HEV} Emissions},
   school = {Universitat Polit{\`e}cnica de Catalunya (UPC)},
   year   = {2026},

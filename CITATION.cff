@@ -8,8 +8,8 @@ abstract: >-
   track speed, reduce tailpipe NOx and sustain battery charge, and are tested
   zero-shot on the WLTC driving cycle.
 authors:
-  - family-names: "Long Schiefelbein"
-    given-names: "Niklas"
+  - family-names: "Schiefelbein"
+    given-names: "Niklas Long"
 repository-code: "https://github.com/nikilong2000/rl_emission_reduction"
 keywords:
   - reinforcement learning
@@ -26,8 +26,8 @@ preferred-citation:
   thesis-type: "Master's thesis"
   title: "Reinforcement Learning Strategies for Minimising HEV Emissions"
   authors:
-    - family-names: "Long Schiefelbein"
-      given-names: "Niklas"
+    - family-names: "Schiefelbein"
+      given-names: "Niklas Long"
   year: 2026
   institution:
     name: "Universitat Politècnica de Catalunya (UPC) - BarcelonaTech"
